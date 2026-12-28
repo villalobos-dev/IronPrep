@@ -4,7 +4,7 @@ import 'package:ironprep/core/database/app_database.dart';
 import 'package:ironprep/features/profile/data/profile_repository.dart';
 import 'package:ironprep/features/profile/state/profile_notifier.dart';
 
-import '../profile_test_helpers.dart';
+import '../../../test_helpers.dart';
 
 void main() {
   late AppDatabase db;
