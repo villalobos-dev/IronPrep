@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'core/database/app_database.dart';
 import 'core/navigation/main_shell.dart';
+import 'core/notifications/notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/inventory/data/inventory_repository.dart';
 import 'features/inventory/state/inventory_notifier.dart';
@@ -38,6 +39,7 @@ class AppProviders extends StatelessWidget {
           create: (_) => openDatabase(),
           dispose: (_, db) => db.close(),
         ),
+        Provider<NotificationService>(create: (_) => NotificationService()),
         ChangeNotifierProvider<ProfileNotifier>(
           create: (context) =>
               ProfileNotifier(ProfileRepository(context.read<AppDatabase>()))
