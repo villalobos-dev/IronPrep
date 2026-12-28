@@ -9,7 +9,7 @@ abstract final class AppTheme {
   static const _bodyFont = 'Barlow';
   static const _displayFont = 'BarlowCondensed';
 
-  /// Every role is set: Flutter fills a missing one with a strong accent or
+  /// Every role our components use is set: Flutter fills a missing one with a strong accent or
   /// the background colour, which breaks components added later.
   static const _colors = ColorScheme.dark(
     primary: AppColors.plateYellow,

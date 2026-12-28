@@ -29,6 +29,19 @@ abstract final class ComponentThemes {
         ),
         checkColor: WidgetStatePropertyAll(colors.onSecondary),
       ),
+      dropdownMenuTheme: DropdownMenuThemeData(
+        inputDecorationTheme: theme.inputDecorationTheme,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size(64, AppSizes.buttonHeight),
+          shape: _shape,
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colors.primary,
+        foregroundColor: colors.onPrimary,
+      ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.surfaceContainerHigh,
         showDragHandle: true,
