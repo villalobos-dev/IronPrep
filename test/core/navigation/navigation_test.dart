@@ -3,14 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ironprep/core/navigation/main_shell.dart';
 import 'package:ironprep/core/theme/app_theme.dart';
 
-import '../../features/profile/profile_test_helpers.dart';
+import '../../test_helpers.dart';
 
 void main() {
-  Future<void> pumpShell(WidgetTester tester) async => tester.pumpWidget(
-    withProfile(
-      await loadedNotifier(saved: sampleProfile),
-      MaterialApp(theme: AppTheme.dark, home: const MainShell()),
-    ),
+  Future<void> pumpShell(WidgetTester tester) async => pumpWithDatabase(
+    tester,
+    await testDatabase(profile: sampleProfile),
+    app: MaterialApp(theme: AppTheme.dark, home: const MainShell()),
   );
 
   testWidgets('the bottom bar changes the screen', (tester) async {
