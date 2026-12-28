@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../../features/profile/data/profile_tables.dart';
+
 part 'app_database.g.dart';
 
 /// Single SQLite database for the whole app.
@@ -12,7 +14,7 @@ part 'app_database.g.dart';
   tables: [
     // workout (Javier): Exercises, Routines, RoutineExercises,
     //                   WorkoutSessions, SetEntries
-    // profile (Gabriel): UserProfiles
+    UserProfiles, // profile (Gabriel)
     // inventory (Gabriel): Batches, Tuppers
     // meals (Robert): PantryItems
   ],
