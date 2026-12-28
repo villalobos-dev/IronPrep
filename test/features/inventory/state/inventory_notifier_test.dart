@@ -3,16 +3,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ironprep/core/database/app_database.dart';
 import 'package:ironprep/features/inventory/data/inventory_repository.dart';
 import 'package:ironprep/features/inventory/state/inventory_notifier.dart';
+import 'package:ironprep/features/inventory/state/tupper_reminders.dart';
+
+import '../../../test_helpers.dart';
 
 void main() {
   final cookedAt = DateTime(2027, 1, 10, 20);
 
   late AppDatabase db;
   late InventoryNotifier notifier;
+  late FakeNotifications notifications;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
-    notifier = InventoryNotifier(InventoryRepository(db));
+    notifications = FakeNotifications();
+    notifier = InventoryNotifier(
+      InventoryRepository(db),
+      TupperReminders(notifications),
+    );
   });
   tearDown(() => db.close());
 
@@ -75,6 +83,16 @@ void main() {
     );
     expect(notifier.freezer, isEmpty);
     expect(notifier.fridge.last.first.eatBy, DateTime(2027, 2, 2));
+  });
+
+  test('each change of the tuppers updates the reminders', () async {
+    await cook('Stew', 1, DateTime.now());
+    await pumpEventQueue();
+    expect(notifications.reminders.values.single.body, 'Stew');
+
+    await notifier.freeze(notifier.fridge.single.first);
+    await pumpEventQueue();
+    expect(notifications.reminders, isEmpty);
   });
 
   test('remove deletes one tupper and restore puts it back', () async {

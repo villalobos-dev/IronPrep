@@ -7,6 +7,7 @@ import 'core/notifications/notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/inventory/data/inventory_repository.dart';
 import 'features/inventory/state/inventory_notifier.dart';
+import 'features/inventory/state/tupper_reminders.dart';
 import 'features/profile/data/profile_repository.dart';
 import 'features/profile/state/profile_notifier.dart';
 import 'features/profile/ui/profile_gate.dart';
@@ -23,12 +24,16 @@ class AppProviders extends StatelessWidget {
   const AppProviders({
     required this.openDatabase,
     required this.child,
+    this.createNotifications = NotificationService.new,
     super.key,
   });
 
   /// The demos pass a database with sample data.
   final AppDatabase Function() openDatabase;
   final Widget child;
+
+  /// The tests pass a fake, because they have no phone.
+  final NotificationService Function() createNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +44,7 @@ class AppProviders extends StatelessWidget {
           create: (_) => openDatabase(),
           dispose: (_, db) => db.close(),
         ),
-        Provider<NotificationService>(create: (_) => NotificationService()),
+        Provider<NotificationService>(create: (_) => createNotifications()),
         ChangeNotifierProvider<ProfileNotifier>(
           create: (context) =>
               ProfileNotifier(ProfileRepository(context.read<AppDatabase>()))
@@ -48,6 +53,7 @@ class AppProviders extends StatelessWidget {
         ChangeNotifierProvider<InventoryNotifier>(
           create: (context) => InventoryNotifier(
             InventoryRepository(context.read<AppDatabase>()),
+            TupperReminders(context.read<NotificationService>()),
           )..load(),
         ),
         // Each module adds its repositories and ChangeNotifiers here.
