@@ -62,7 +62,7 @@ abstract final class AppTheme {
       textTheme: text,
       appBarTheme: AppBarThemeData(
         backgroundColor: AppColors.iron,
-        titleTextStyle: text.headlineMedium,
+        titleTextStyle: text.headlineSmall,
         centerTitle: false,
         // Lines up the last icon with the page margin.
         actionsPadding: const EdgeInsets.only(right: 4),
