@@ -49,7 +49,10 @@ abstract final class AppTheme {
 
   static ThemeData _build() {
     final base = ThemeData(colorScheme: _colors, fontFamily: _bodyFont);
-    final text = _textTheme(base.textTheme);
+    // Flutter adds the font sizes only when a widget reads the theme. The
+    // component styles below need them now, or they fall back to 14 px.
+    final sizes = Typography.material2021().englishLike;
+    final text = _textTheme(sizes.merge(base.textTheme));
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppSizes.radius),
     );
@@ -59,8 +62,10 @@ abstract final class AppTheme {
       textTheme: text,
       appBarTheme: AppBarThemeData(
         backgroundColor: AppColors.iron,
-        titleTextStyle: text.headlineSmall,
+        titleTextStyle: text.headlineMedium,
         centerTitle: false,
+        // Lines up the last icon with the page margin.
+        actionsPadding: const EdgeInsets.only(right: 4),
       ),
       cardTheme: CardThemeData(
         color: AppColors.steel,
