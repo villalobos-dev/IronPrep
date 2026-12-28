@@ -1,0 +1,63 @@
+name: Android APK
+
+# Builds the install file for the phones of the team and the testers.
+# Download it from the page of the run, under "Artifacts".
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/android.yml
+      - android/**
+      - pubspec.yaml
+      - pubspec.lock
+  workflow_dispatch:
+    inputs:
+      target:
+        description: File to start, for example lib/notifications_demo.dart
+        default: lib/main.dart
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build the APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.x
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate Drift code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Build the APK
+        env:
+          TARGET: ${{ inputs.target || 'lib/main.dart' }}
+        run: flutter build apk --release --target "$TARGET"
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: ironprep-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
