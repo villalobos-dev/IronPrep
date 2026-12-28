@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'core/database/app_database.dart';
 import 'core/navigation/main_shell.dart';
 import 'core/theme/app_theme.dart';
+import 'features/inventory/data/inventory_repository.dart';
+import 'features/inventory/state/inventory_notifier.dart';
 import 'features/profile/data/profile_repository.dart';
 import 'features/profile/state/profile_notifier.dart';
 import 'features/profile/ui/profile_gate.dart';
@@ -11,11 +13,29 @@ import 'features/profile/ui/profile_gate.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
-    MultiProvider(
+    const AppProviders(openDatabase: AppDatabase.new, child: IronPrepApp()),
+  );
+}
+
+/// The database, the repositories and the notifiers of the whole app.
+class AppProviders extends StatelessWidget {
+  const AppProviders({
+    required this.openDatabase,
+    required this.child,
+    super.key,
+  });
+
+  /// The demos pass a database with sample data.
+  final AppDatabase Function() openDatabase;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
       providers: [
         // One database for the whole app, closed when the app is disposed.
         Provider<AppDatabase>(
-          create: (_) => AppDatabase(),
+          create: (_) => openDatabase(),
           dispose: (_, db) => db.close(),
         ),
         ChangeNotifierProvider<ProfileNotifier>(
@@ -23,11 +43,16 @@ void main() {
               ProfileNotifier(ProfileRepository(context.read<AppDatabase>()))
                 ..load(),
         ),
+        ChangeNotifierProvider<InventoryNotifier>(
+          create: (context) => InventoryNotifier(
+            InventoryRepository(context.read<AppDatabase>()),
+          )..load(),
+        ),
         // Each module adds its repositories and ChangeNotifiers here.
       ],
-      child: const IronPrepApp(),
-    ),
-  );
+      child: child,
+    );
+  }
 }
 
 class IronPrepApp extends StatelessWidget {

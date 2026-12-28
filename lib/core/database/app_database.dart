@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../../features/inventory/data/inventory_tables.dart';
 import '../../features/profile/data/profile_tables.dart';
 
 part 'app_database.g.dart';
@@ -15,7 +16,7 @@ part 'app_database.g.dart';
     // workout (Javier): Exercises, Routines, RoutineExercises,
     //                   WorkoutSessions, SetEntries
     UserProfiles, // profile (Gabriel)
-    // inventory (Gabriel): Batches, Tuppers
+    Batches, Tuppers, // inventory (Gabriel)
     // meals (Robert): PantryItems
   ],
 )
