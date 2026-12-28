@@ -51,6 +51,12 @@ rebuilds on every save:
 dart run build_runner watch --delete-conflicting-outputs
 ```
 
+### Install the app on a phone
+
+GitHub builds the Android install file (APK) after every merge. Open **Actions > Android APK**, choose the last run and download `ironprep-apk`. Every build has a new signature, so uninstall the old app first. This deletes its data.
+
+To test another entry point, choose **Run workflow** and write its file, for example `lib/notifications_demo.dart`.
+
 ### Checks before opening a PR
 
 ```bash
