@@ -118,3 +118,8 @@ To add a database table, follow [lib/core/database/README.md](lib/core/database/
 - Widgets never use Drift directly; they go through a repository.
 - Use `const` where possible and keep files under ~300 lines.
 - Group user-visible strings in one strings file per module.
+- Take colours, fonts and shared widgets from `core/theme` and `core/widgets`.
+  A test fails when a file sets its own colour or font.
+- Coding agents read the rules in [AGENTS.md](AGENTS.md). Claude Code needs
+  version 2.1.277 or later. Do not add a `CLAUDE.md`: Claude would read it
+  instead.
