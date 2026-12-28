@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'core/database/app_database.dart';
 import 'core/navigation/main_shell.dart';
 import 'core/theme/app_theme.dart';
+import 'features/profile/data/profile_repository.dart';
+import 'features/profile/state/profile_notifier.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +16,11 @@ void main() {
         Provider<AppDatabase>(
           create: (_) => AppDatabase(),
           dispose: (_, db) => db.close(),
+        ),
+        ChangeNotifierProvider<ProfileNotifier>(
+          create: (context) =>
+              ProfileNotifier(ProfileRepository(context.read<AppDatabase>()))
+                ..load(),
         ),
         // Each module adds its repositories and ChangeNotifiers here.
       ],
