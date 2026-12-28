@@ -9,6 +9,7 @@ abstract final class NavigationStrings {
   static const notReady = 'Not ready yet';
 
   static const targets = 'Daily targets';
+  static const targetsHint = 'Not set yet';
   static const exportBackup = 'Export a backup';
   static const importBackup = 'Import a backup';
 

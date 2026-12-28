@@ -6,6 +6,7 @@ import 'core/navigation/main_shell.dart';
 import 'core/theme/app_theme.dart';
 import 'features/profile/data/profile_repository.dart';
 import 'features/profile/state/profile_notifier.dart';
+import 'features/profile/ui/profile_gate.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,7 +39,7 @@ class IronPrepApp extends StatelessWidget {
       title: 'IronPrep',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
-      home: const MainShell(),
+      home: const ProfileGate(child: MainShell()),
     );
   }
 }
