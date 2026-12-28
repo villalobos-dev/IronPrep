@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/database/app_database.dart';
+import 'core/theme/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,17 +26,11 @@ class IronPrepApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Gabriel replaces the theme and the home screen with core/theme and
-    // core/navigation (task G4).
+    // Gabriel replaces the home screen with core/navigation (task G4).
     return MaterialApp(
       title: 'IronPrep',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepOrange,
-          brightness: Brightness.dark,
-        ),
-      ),
+      theme: AppTheme.dark,
       home: const PlaceholderHome(),
     );
   }
