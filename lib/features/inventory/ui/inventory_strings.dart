@@ -16,6 +16,8 @@ abstract final class InventoryStrings {
   static const changeFailed = 'The tupper did not change';
   static const changeFailedHelp = 'Try again. If it fails, restart the app.';
 
+  static const reminderTitle = 'Last day to eat';
+
   static String title(TupperGroup group) => group.count == 1
       ? group.first.recipeName
       : '${group.first.recipeName} × ${group.count}';
