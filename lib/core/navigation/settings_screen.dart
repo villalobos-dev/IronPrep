@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../features/profile/state/profile_notifier.dart';
+import '../../features/profile/ui/profile_screen.dart';
+import '../../features/profile/ui/profile_strings.dart';
 import '../theme/app_sizes.dart';
 import '../widgets/app_card.dart';
 import 'info_screen.dart';
@@ -11,6 +15,8 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final profile = context.watch<ProfileNotifier>().profile;
+
     void open(Widget screen) => Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -20,8 +26,15 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSizes.gap),
         children: [
-          // The profile and backup modules add their screens with `onTap`.
-          const _SettingsItem(title: NavigationStrings.targets),
+          _SettingsItem(
+            title: NavigationStrings.targets,
+            hint: profile == null
+                ? NavigationStrings.targetsHint
+                : ProfileStrings.summary(profile),
+            onTap: () =>
+                open(ProfileScreen(onSaved: () => Navigator.pop(context))),
+          ),
+          // The backup module adds its screens with `onTap`.
           const _SettingsItem(title: NavigationStrings.exportBackup),
           const _SettingsItem(title: NavigationStrings.importBackup),
           _SettingsItem(
