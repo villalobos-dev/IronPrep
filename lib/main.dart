@@ -5,6 +5,9 @@ import 'core/database/app_database.dart';
 import 'core/navigation/main_shell.dart';
 import 'core/notifications/notification_service.dart';
 import 'core/theme/app_theme.dart';
+import 'features/backup/data/backup_files.dart';
+import 'features/backup/data/backup_repository.dart';
+import 'features/backup/state/data_reloader.dart';
 import 'features/inventory/data/inventory_repository.dart';
 import 'features/inventory/state/inventory_notifier.dart';
 import 'features/inventory/state/tupper_reminders.dart';
@@ -25,6 +28,7 @@ class AppProviders extends StatelessWidget {
     required this.openDatabase,
     required this.child,
     this.createNotifications = NotificationService.new,
+    this.backupFiles = const BackupFiles(),
     super.key,
   });
 
@@ -32,8 +36,9 @@ class AppProviders extends StatelessWidget {
   final AppDatabase Function() openDatabase;
   final Widget child;
 
-  /// The tests pass a fake, because they have no phone.
+  /// The tests pass fakes, because they have no phone.
   final NotificationService Function() createNotifications;
+  final BackupFiles backupFiles;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +62,17 @@ class AppProviders extends StatelessWidget {
           )..load(),
         ),
         // Each module adds its repositories and ChangeNotifiers here.
+        Provider<BackupFiles>.value(value: backupFiles),
+        Provider<BackupRepository>(
+          create: (context) => BackupRepository(context.read<AppDatabase>()),
+        ),
+        Provider<DataReloader>(
+          create: (context) => DataReloader([
+            context.read<ProfileNotifier>().load,
+            context.read<InventoryNotifier>().load,
+            // Each module adds the `load` of its notifier here.
+          ]),
+        ),
       ],
       child: child,
     );
