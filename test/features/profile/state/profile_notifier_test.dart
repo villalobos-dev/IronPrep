@@ -2,17 +2,11 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ironprep/core/database/app_database.dart';
 import 'package:ironprep/features/profile/data/profile_repository.dart';
-import 'package:ironprep/features/profile/domain/user_profile.dart';
 import 'package:ironprep/features/profile/state/profile_notifier.dart';
 
-void main() {
-  const profile = UserProfile(
-    dailyKcal: 2800,
-    dailyProtein: 150,
-    tuppersPerDay: 2,
-    tupperSharePct: 70,
-  );
+import '../profile_test_helpers.dart';
 
+void main() {
   late AppDatabase db;
   late ProfileRepository repository;
   late ProfileNotifier notifier;
@@ -35,7 +29,7 @@ void main() {
   });
 
   test('load gives the saved profile and its targets', () async {
-    await repository.save(profile);
+    await repository.save(sampleProfile);
 
     await notifier.load();
 
@@ -48,7 +42,7 @@ void main() {
     var calls = 0;
     notifier.addListener(() => calls++);
 
-    await notifier.save(profile);
+    await notifier.save(sampleProfile);
 
     expect(calls, 1);
     expect(notifier.tupperTargets!.kcal, closeTo(980, 0.001));
