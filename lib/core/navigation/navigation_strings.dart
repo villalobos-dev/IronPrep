@@ -6,7 +6,6 @@ abstract final class NavigationStrings {
   static const settings = 'Settings';
 
   static const comingSoon = 'This screen is not ready yet.';
-  static const notReady = 'Not ready yet';
 
   static const targets = 'Daily targets';
   static const targetsHint = 'Not set yet';

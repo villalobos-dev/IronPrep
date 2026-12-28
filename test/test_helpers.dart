@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ironprep/core/database/app_database.dart';
 import 'package:ironprep/core/notifications/notification_service.dart';
 import 'package:ironprep/core/notifications/reminder_type.dart';
+import 'package:ironprep/features/backup/data/backup_files.dart';
 import 'package:ironprep/features/profile/data/profile_repository.dart';
 import 'package:ironprep/features/profile/domain/user_profile.dart';
 import 'package:ironprep/main.dart';
@@ -54,11 +55,13 @@ Future<void> pumpWithDatabase(
   WidgetTester tester,
   AppDatabase db, {
   Widget app = const IronPrepApp(),
+  BackupFiles backupFiles = const BackupFiles(),
 }) async {
   await tester.pumpWidget(
     AppProviders(
       openDatabase: () => db,
       createNotifications: FakeNotifications.new,
+      backupFiles: backupFiles,
       child: app,
     ),
   );
