@@ -14,8 +14,11 @@ void main() {
     final colors = AppTheme.dark.colorScheme;
     final surfaces = [
       colors.surface,
+      colors.surfaceContainerLowest,
+      colors.surfaceContainerLow,
       colors.surfaceContainer,
       colors.surfaceContainerHigh,
+      colors.surfaceContainerHighest,
     ];
     final texts = [
       colors.onSurface,
@@ -35,9 +38,30 @@ void main() {
         );
       }
     }
-    expect(
-      _contrast(colors.onPrimary, colors.primary),
-      greaterThanOrEqualTo(4.5),
-    );
+  });
+
+  test('text is readable on every filled colour (WCAG AA, 4.5:1)', () {
+    final c = AppTheme.dark.colorScheme;
+    final pairs = [
+      (c.onPrimary, c.primary),
+      (c.onSecondary, c.secondary),
+      (c.onTertiary, c.tertiary),
+      (c.onError, c.error),
+      (c.onPrimaryContainer, c.primaryContainer),
+      (c.onSecondaryContainer, c.secondaryContainer),
+      (c.onTertiaryContainer, c.tertiaryContainer),
+      (c.onErrorContainer, c.errorContainer),
+      (c.onInverseSurface, c.inverseSurface),
+      (c.inversePrimary, c.inverseSurface),
+      (c.primary, c.primaryContainer),
+    ];
+
+    for (final (text, background) in pairs) {
+      expect(
+        _contrast(text, background),
+        greaterThanOrEqualTo(4.5),
+        reason: '$text on $background',
+      );
+    }
   });
 }

@@ -2,31 +2,50 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'app_sizes.dart';
+import 'component_themes.dart';
 
 /// The app's only theme. IronPrep is always dark.
 abstract final class AppTheme {
   static const _bodyFont = 'Barlow';
   static const _displayFont = 'BarlowCondensed';
 
+  /// Every role is set: Flutter fills a missing one with a strong accent or
+  /// the background colour, which breaks components added later.
   static const _colors = ColorScheme.dark(
     primary: AppColors.plateYellow,
     onPrimary: AppColors.iron,
+    primaryContainer: AppColors.yellowDark,
+    onPrimaryContainer: AppColors.onYellowDark,
     secondary: AppColors.plateGreen,
     onSecondary: AppColors.iron,
+    secondaryContainer: AppColors.greenDark,
+    onSecondaryContainer: AppColors.onGreenDark,
     tertiary: AppColors.plateBlue,
     onTertiary: AppColors.iron,
+    tertiaryContainer: AppColors.blueDark,
+    onTertiaryContainer: AppColors.onBlueDark,
     error: AppColors.plateRed,
     onError: AppColors.iron,
+    errorContainer: AppColors.redDark,
+    onErrorContainer: AppColors.onRedDark,
     surface: AppColors.iron,
     onSurface: AppColors.chalk,
     onSurfaceVariant: AppColors.chalkMuted,
+    surfaceDim: AppColors.ironDeep,
+    surfaceBright: AppColors.steelTop,
+    surfaceContainerLowest: AppColors.ironDeep,
+    surfaceContainerLow: AppColors.steelLow,
     surfaceContainer: AppColors.steel,
     surfaceContainerHigh: AppColors.steelRaised,
+    surfaceContainerHighest: AppColors.steelTop,
+    inverseSurface: AppColors.chalk,
+    onInverseSurface: AppColors.iron,
+    inversePrimary: AppColors.yellowDark,
     outline: AppColors.outline,
     outlineVariant: AppColors.outlineSoft,
   );
 
-  static final ThemeData dark = _build();
+  static final ThemeData dark = ComponentThemes.apply(_build());
 
   static ThemeData _build() {
     final base = ThemeData(colorScheme: _colors, fontFamily: _bodyFont);
