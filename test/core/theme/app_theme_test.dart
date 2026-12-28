@@ -64,4 +64,13 @@ void main() {
       );
     }
   });
+
+  test('component text styles have their own font size', () {
+    final theme = AppTheme.dark;
+
+    expect(theme.appBarTheme.titleTextStyle!.fontSize, 24);
+    expect(theme.dialogTheme.titleTextStyle!.fontSize, 24);
+    expect(theme.filledButtonTheme.style!.textStyle!.resolve({})!.fontSize, 22);
+    expect(theme.chipTheme.labelStyle!.fontSize, 14);
+  });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/database/app_database.dart';
+import 'core/navigation/main_shell.dart';
 import 'core/theme/app_theme.dart';
 
 void main() {
@@ -26,22 +27,11 @@ class IronPrepApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Gabriel replaces the home screen with core/navigation (task G4).
     return MaterialApp(
       title: 'IronPrep',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
-      home: const PlaceholderHome(),
+      home: const MainShell(),
     );
-  }
-}
-
-/// Temporary screen until the bottom navigation exists.
-class PlaceholderHome extends StatelessWidget {
-  const PlaceholderHome({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: Text('IronPrep')));
   }
 }
