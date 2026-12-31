@@ -69,6 +69,7 @@ flutter:
   # The fonts are bundled because the app works offline. Their license (OFL)
   # must ship with them.
   assets:
+    - assets/data/exercises.json
     - assets/fonts/OFL.txt
 
   fonts:

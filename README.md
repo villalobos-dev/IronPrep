@@ -88,7 +88,7 @@ lib/
     ├── inventory/            # tuppers in the fridge and freezer
     └── backup/               # JSON export and import
 test/                         # same structure as lib/
-assets/data/                  # ingredients.json, recipes.json
+assets/data/                  # exercises.json, ingredients.json, recipes.json
 docs/                         # documents, screenshots, diagrams
 ```
 
@@ -102,6 +102,13 @@ Each feature follows the same layers:
 | `ui/` | Screens and widgets |
 
 To add a database table, follow [lib/core/database/README.md](lib/core/database/README.md).
+
+## Credits
+
+The exercises in `assets/data/exercises.json` come from
+[MoveKit](https://movekit.com), under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We kept only the
+exercises with sets and repetitions, and only the fields that the app uses.
 
 ## Contributing
 

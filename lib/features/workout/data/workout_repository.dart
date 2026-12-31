@@ -19,11 +19,22 @@ class WorkoutRepository {
   }
 
   /// Returns the new exercise. Fails when the name already exists.
-  Future<Exercise> addExercise(String name, MuscleGroup muscleGroup) async {
+  Future<Exercise> addExercise(
+    String name, {
+    required List<Muscle> primaryMuscles,
+    List<Muscle> secondaryMuscles = const [],
+    List<String> equipment = const [],
+  }) async {
     final row = await _db
         .into(_db.exercises)
         .insertReturning(
-          ExercisesCompanion.insert(name: name, muscleGroup: muscleGroup),
+          ExercisesCompanion.insert(
+            name: name,
+            aliases: const [],
+            primaryMuscles: primaryMuscles,
+            secondaryMuscles: secondaryMuscles,
+            equipment: equipment,
+          ),
         );
     return _toExercise(row);
   }
@@ -212,6 +223,12 @@ class WorkoutRepository {
     ]),
   );
 
-  Exercise _toExercise(ExerciseRow row) =>
-      Exercise(id: row.id, name: row.name, muscleGroup: row.muscleGroup);
+  Exercise _toExercise(ExerciseRow row) => Exercise(
+    id: row.id,
+    name: row.name,
+    primaryMuscles: row.primaryMuscles,
+    secondaryMuscles: row.secondaryMuscles,
+    aliases: row.aliases,
+    equipment: row.equipment,
+  );
 }

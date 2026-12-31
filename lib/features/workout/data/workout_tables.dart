@@ -1,12 +1,49 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import '../domain/exercise.dart';
+
+/// Keeps a list of texts in one column, as JSON.
+class TextListConverter extends TypeConverter<List<String>, String> {
+  const TextListConverter();
+
+  List<String> fromJson(Object? json) => [
+    for (final item in json! as List<Object?>) item! as String,
+  ];
+
+  @override
+  List<String> fromSql(String fromDb) => fromJson(jsonDecode(fromDb));
+
+  @override
+  String toSql(List<String> value) => jsonEncode(value);
+}
+
+/// Keeps a list of muscles in one column, as JSON with their names.
+class MuscleListConverter extends TypeConverter<List<Muscle>, String> {
+  const MuscleListConverter();
+
+  List<Muscle> fromJson(Object? json) => [
+    for (final item in json! as List<Object?>)
+      Muscle.values.byName(item! as String),
+  ];
+
+  @override
+  List<Muscle> fromSql(String fromDb) => fromJson(jsonDecode(fromDb));
+
+  @override
+  String toSql(List<Muscle> value) =>
+      jsonEncode([for (final muscle in value) muscle.name]);
+}
 
 @DataClassName('ExerciseRow')
 class Exercises extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().unique()();
-  TextColumn get muscleGroup => textEnum<MuscleGroup>()();
+  TextColumn get aliases => text().map(const TextListConverter())();
+  TextColumn get primaryMuscles => text().map(const MuscleListConverter())();
+  TextColumn get secondaryMuscles => text().map(const MuscleListConverter())();
+  TextColumn get equipment => text().map(const TextListConverter())();
 }
 
 @DataClassName('RoutineRow')
