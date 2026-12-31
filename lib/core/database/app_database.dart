@@ -3,6 +3,8 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../features/inventory/data/inventory_tables.dart';
 import '../../features/profile/data/profile_tables.dart';
+import '../../features/workout/data/workout_tables.dart';
+import '../../features/workout/domain/exercise.dart';
 
 part 'app_database.g.dart';
 
@@ -13,8 +15,8 @@ part 'app_database.g.dart';
 /// See `lib/core/database/README.md` for the step-by-step guide.
 @DriftDatabase(
   tables: [
-    // workout (Javier): Exercises, Routines, RoutineExercises,
-    //                   WorkoutSessions, SetEntries
+    Exercises, Routines, RoutineExercises, // workout (Javier)
+    WorkoutSessions, SetEntries, // workout (Javier)
     UserProfiles, // profile (Gabriel)
     Batches, Tuppers, // inventory (Gabriel)
     // meals (Robert): PantryItems
