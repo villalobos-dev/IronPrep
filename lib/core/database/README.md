@@ -14,7 +14,6 @@ tell the group before opening the PR.
    class Exercises extends Table {
      IntColumn get id => integer().autoIncrement()();
      TextColumn get name => text()();
-     TextColumn get muscleGroup => text()();
    }
    ```
 

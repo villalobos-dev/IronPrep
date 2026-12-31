@@ -13,11 +13,14 @@ abstract final class NavigationStrings {
   static const importBackup = 'Import a backup';
 
   static const credits = 'Data credits';
-  static const creditsHint = 'USDA FoodData Central';
+  static const creditsHint = 'USDA FoodData Central and MoveKit';
   static const creditsText =
       'The nutrition values of the ingredients come from USDA FoodData '
       'Central, a public database of the U.S. Department of Agriculture '
-      '(fdc.nal.usda.gov).';
+      '(fdc.nal.usda.gov).\n\n'
+      'The exercises come from MoveKit (movekit.com), under the CC BY 4.0 '
+      'license (creativecommons.org/licenses/by/4.0). IronPrep uses only a '
+      'part of the exercises and of their data.';
 
   static const legal = 'Legal notice';
   static const legalHint = 'Not medical or nutrition advice';

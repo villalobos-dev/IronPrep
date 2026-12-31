@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ironprep/core/database/app_database.dart';
 import 'package:ironprep/features/backup/data/backup_repository.dart';
@@ -23,8 +26,9 @@ void main() {
   setUp(() async {
     db = await testDatabase();
     repository = WorkoutRepository(db);
-    squat = await repository.addExercise('Squat', MuscleGroup.legs);
-    bench = await repository.addExercise('Bench press', MuscleGroup.chest);
+    final exercises = await repository.loadExercises();
+    squat = exercises.singleWhere((e) => e.name == 'Barbell Squat');
+    bench = exercises.singleWhere((e) => e.name == 'Barbell Bench Press');
   });
 
   Future<void> save(int session, Exercise exercise, List<WorkoutSet> sets) =>
@@ -41,15 +45,63 @@ void main() {
         (log.exercise.name, set.weightKg, set.reps, set.done),
   ];
 
-  test('the exercises come from A to Z and have unique names', () async {
+  test('a new database has exercises for every muscle', () async {
     final exercises = await repository.loadExercises();
-    expect(exercises.map((e) => e.name), ['Bench press', 'Squat']);
-    expect(exercises.first.muscleGroup, MuscleGroup.chest);
 
+    expect(exercises, hasLength(742));
+    expect(exercises.expand((e) => e.primaryMuscles).toSet(), {
+      ...Muscle.values,
+    });
+    expect(bench.primaryMuscles, [Muscle.chest]);
+    expect(bench.secondaryMuscles, [Muscle.triceps, Muscle.shoulders]);
+    expect(bench.aliases, contains('Flat Bench Press'));
+    expect(bench.equipment, ['Barbell', 'Bench']);
+  });
+
+  test('a muscle is primary or secondary in an exercise, not both', () async {
+    for (final e in await repository.loadExercises()) {
+      final muscles = [...e.primaryMuscles, ...e.secondaryMuscles];
+      expect(e.primaryMuscles, isNotEmpty, reason: e.name);
+      expect(muscles.toSet(), hasLength(muscles.length), reason: e.name);
+    }
+  });
+
+  test('a new exercise goes in its place from A to Z', () async {
+    await repository.addExercise(
+      'My press',
+      primaryMuscles: [Muscle.shoulders],
+      secondaryMuscles: [Muscle.triceps],
+    );
+
+    final exercises = await repository.loadExercises();
+    final names = [for (final e in exercises) e.name];
+    expect(names, [...names]..sort());
+    final added = exercises.singleWhere((e) => e.name == 'My press');
+    expect(added.primaryMuscles, [Muscle.shoulders]);
+    expect(added.secondaryMuscles, [Muscle.triceps]);
+  });
+
+  test('two exercises cannot have the same name', () async {
     await expectLater(
-      repository.addExercise('Squat', MuscleGroup.legs),
+      repository.addExercise(
+        'Barbell Squat',
+        primaryMuscles: [Muscle.quadriceps],
+      ),
       throwsA(anything),
     );
+  });
+
+  test('the initial exercises come only one time', () async {
+    final folder = await Directory.systemTemp.createTemp('ironprep_test');
+    addTearDown(() => folder.delete(recursive: true));
+    final file = File('${folder.path}/test.sqlite');
+
+    for (var start = 0; start < 2; start++) {
+      final saved = AppDatabase(NativeDatabase(file));
+      final exercises = await WorkoutRepository(saved).loadExercises();
+      await saved.close();
+      expect(exercises, hasLength(742));
+    }
   });
 
   test('a routine keeps the order and the rest of its exercises', () async {
@@ -62,8 +114,8 @@ void main() {
     final [routine, empty] = await repository.loadRoutines();
     expect(routine.name, 'Full body');
     expect(routine.exercises.map((e) => (e.exercise.name, e.restSeconds)), [
-      ('Squat', 120),
-      ('Bench press', 90),
+      ('Barbell Squat', 120),
+      ('Barbell Bench Press', 90),
     ]);
     expect(empty.exercises, isEmpty);
   });
@@ -89,8 +141,8 @@ void main() {
     final [push, legs] = await repository.loadRoutines();
     expect(push.name, 'Push day');
     expect(push.exercises.map((e) => e.exercise.name), [
-      'Bench press',
-      'Squat',
+      'Barbell Bench Press',
+      'Barbell Squat',
     ]);
     expect(legs.exercises, hasLength(1));
   });
@@ -124,9 +176,9 @@ void main() {
 
     // The squat stays first, because the user did it first.
     expect(setsOf((await repository.loadSessions()).single), [
-      ('Squat', 105.0, 5, true),
-      ('Squat', 105.0, 4, false),
-      ('Bench press', 72.5, 8, false),
+      ('Barbell Squat', 105.0, 5, true),
+      ('Barbell Squat', 105.0, 4, false),
+      ('Barbell Bench Press', 72.5, 8, false),
     ]);
   });
 
@@ -140,7 +192,7 @@ void main() {
 
     final sessions = await repository.loadSessions();
     expect(sessions.map((s) => s.id), [recent, old]);
-    expect(setsOf(sessions.first), [('Squat', 110.0, 3, false)]);
+    expect(setsOf(sessions.first), [('Barbell Squat', 110.0, 3, false)]);
 
     await repository.deleteSession(recent);
     expect((await repository.loadSessions()).single.id, old);
@@ -168,7 +220,9 @@ void main() {
 
   test('a backup restores the workouts on a phone with other data', () async {
     Future<void> fill(WorkoutRepository repository, double weight) async {
-      final exercise = (await repository.loadExercises()).first;
+      final exercise = (await repository.loadExercises()).singleWhere(
+        (e) => e.name == 'Barbell Bench Press',
+      );
       final routine = await repository.addRoutine('Day $weight', [
         RoutineExercise(exercise: exercise),
       ]);
@@ -188,7 +242,7 @@ void main() {
 
     final otherDb = await testDatabase();
     final other = WorkoutRepository(otherDb);
-    await other.addExercise('Row', MuscleGroup.back);
+    await other.addExercise('My row', primaryMuscles: [Muscle.back]);
     await fill(other, 50);
     await BackupRepository(otherDb).restore(Backup.fromJson(file));
 
@@ -198,7 +252,7 @@ void main() {
     );
     final session = (await other.loadSessions()).single;
     expect(session.routineId, isNotNull);
-    expect(setsOf(session), [('Bench press', 100.0, 5, true)]);
+    expect(setsOf(session), [('Barbell Bench Press', 100.0, 5, true)]);
     expect((await other.loadRoutines()).single.exercises, hasLength(1));
   });
 }
