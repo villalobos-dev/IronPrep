@@ -158,6 +158,7 @@ void main() {
     expect(session.startedAt, monday);
     expect(session.finishedAt, end);
     expect(session.routineId, isNull);
+    expect(session.routineName, isNull);
     expect(session.exercises, isEmpty);
   });
 
@@ -199,22 +200,40 @@ void main() {
     expect(await db.select(db.setEntries).get(), hasLength(1));
   });
 
+  test('a workout keeps the name that the routine had that day', () async {
+    await repository.addRoutine('Legs', []);
+    final legs = (await repository.loadRoutines()).single;
+    await repository.startSession(startedAt: monday, routine: legs);
+
+    await repository.updateRoutine(
+      Routine(id: legs.id, name: 'Leg day', exercises: const []),
+    );
+    await repository.startSession(
+      startedAt: monday.add(const Duration(days: 7)),
+      routine: (await repository.loadRoutines()).single,
+    );
+
+    final sessions = await repository.loadSessions();
+    expect(sessions.map((s) => s.routineName), ['Leg day', 'Legs']);
+    expect(sessions.map((s) => s.routineId), [legs.id, legs.id]);
+  });
+
   test('the history stays after the routine is deleted', () async {
-    final routine = await repository.addRoutine('Legs', [
-      RoutineExercise(exercise: squat),
-    ]);
+    await repository.addRoutine('Legs', [RoutineExercise(exercise: squat)]);
+    final routine = (await repository.loadRoutines()).single;
     final id = await repository.startSession(
       startedAt: monday,
-      routineId: routine,
+      routine: routine,
     );
     await save(id, squat, const [WorkoutSet(weightKg: 100, reps: 5)]);
-    expect((await repository.loadSessions()).single.routineId, routine);
+    expect((await repository.loadSessions()).single.routineId, routine.id);
 
-    await repository.deleteRoutine(routine);
+    await repository.deleteRoutine(routine.id);
 
     expect(await repository.loadRoutines(), isEmpty);
     final session = (await repository.loadSessions()).single;
     expect(session.routineId, isNull);
+    expect(session.routineName, 'Legs');
     expect(session.exercises, hasLength(1));
   });
 
@@ -223,12 +242,12 @@ void main() {
       final exercise = (await repository.loadExercises()).singleWhere(
         (e) => e.name == 'Barbell Bench Press',
       );
-      final routine = await repository.addRoutine('Day $weight', [
+      await repository.addRoutine('Day $weight', [
         RoutineExercise(exercise: exercise),
       ]);
       final id = await repository.startSession(
         startedAt: monday,
-        routineId: routine,
+        routine: (await repository.loadRoutines()).single,
       );
       await repository.saveSets(
         sessionId: id,
@@ -252,6 +271,7 @@ void main() {
     );
     final session = (await other.loadSessions()).single;
     expect(session.routineId, isNotNull);
+    expect(session.routineName, 'Day 100.0');
     expect(setsOf(session), [('Barbell Bench Press', 100.0, 5, true)]);
     expect((await other.loadRoutines()).single.exercises, hasLength(1));
   });
