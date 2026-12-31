@@ -77,6 +77,10 @@ class WorkoutSessions extends Table {
     #id,
     onDelete: KeyAction.setNull,
   )();
+
+  /// A copy of the name on that day. It stays the same when the user renames
+  /// or deletes the routine.
+  TextColumn get routineName => text().nullable()();
   DateTimeColumn get startedAt => dateTime()();
 
   /// Null while the workout is active.

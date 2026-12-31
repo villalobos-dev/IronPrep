@@ -99,14 +99,16 @@ class WorkoutRepository {
   }
 
   /// Starts a workout and returns its id. Without a routine it is a free one.
-  Future<int> startSession({required DateTime startedAt, int? routineId}) => _db
-      .into(_db.workoutSessions)
-      .insert(
-        WorkoutSessionsCompanion.insert(
-          startedAt: startedAt,
-          routineId: Value(routineId),
-        ),
-      );
+  Future<int> startSession({required DateTime startedAt, Routine? routine}) =>
+      _db
+          .into(_db.workoutSessions)
+          .insert(
+            WorkoutSessionsCompanion.insert(
+              startedAt: startedAt,
+              routineId: Value(routine?.id),
+              routineName: Value(routine?.name),
+            ),
+          );
 
   Future<void> finishSession(int id, {required DateTime finishedAt}) async {
     await (_db.update(_db.workoutSessions)..where((t) => t.id.equals(id)))
@@ -201,6 +203,7 @@ class WorkoutRepository {
         WorkoutSession(
           id: row.id,
           routineId: row.routineId,
+          routineName: row.routineName,
           startedAt: row.startedAt,
           finishedAt: row.finishedAt,
           exercises: [...?logs[row.id]?.values],

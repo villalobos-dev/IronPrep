@@ -5,6 +5,7 @@ class WorkoutSession {
   const WorkoutSession({
     required this.id,
     required this.routineId,
+    required this.routineName,
     required this.startedAt,
     required this.finishedAt,
     required this.exercises,
@@ -14,6 +15,9 @@ class WorkoutSession {
 
   /// Null for a free workout, or when the user deleted the routine.
   final int? routineId;
+
+  /// The name of the routine when the workout started. Null for a free workout.
+  final String? routineName;
   final DateTime startedAt;
 
   /// Null while the workout is active.
