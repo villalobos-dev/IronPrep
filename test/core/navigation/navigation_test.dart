@@ -47,6 +47,7 @@ void main() {
 
     for (final (item, text) in [
       ('Data credits', 'USDA FoodData Central'),
+      ('Data credits', 'MoveKit (movekit.com), under the CC BY 4.0'),
       ('Legal notice', 'does not give medical'),
     ]) {
       await tester.tap(find.text(item));
